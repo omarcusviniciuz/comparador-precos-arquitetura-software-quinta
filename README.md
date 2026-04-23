@@ -209,3 +209,5 @@ browser persistente por domínio (cookies reais). Sem proxy.
 - Volume alto (centenas/dia): precisa de proxies residenciais plugados no
   `RateLimitedFetcher`.
 # comparador-precos-arquitetura-software-quinta
+#   c o m p a r a d o r - p r e c o s - a r q u i t e t u r a - s o f t w a r e - q u i n t a  
+ 
