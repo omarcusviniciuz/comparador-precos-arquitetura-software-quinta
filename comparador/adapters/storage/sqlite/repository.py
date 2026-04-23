@@ -251,11 +251,55 @@ class SqliteProductRepository(ProductRepository):
                 )
         return out
 
+    def get_aggregated_price_history(
+        self, product_id: UUID
+    ) -> list[dict]:
+        """Returns the price history for the 'primary' listing of this product
+        (the one with the highest match score). This provides a consistent
+        baseline from a single store."""
+        with self._conn() as conn:
+            # 1. Find the primary listing
+            primary = conn.execute(
+                "SELECT id, site FROM listings WHERE product_id = ? "
+                "AND link_status IN ('auto', 'confirmed') "
+                "ORDER BY match_score DESC LIMIT 1", (str(product_id),)
+            ).fetchone()
+            
+            if not primary:
+                return []
+                
+            lid = primary["id"]
+            site = primary["site"]
+            
+            # 2. Get its history
+            raw = conn.execute(
+                "SELECT fetched_at, price FROM price_snapshots "
+                "WHERE listing_id = ? AND price IS NOT NULL "
+                "ORDER BY fetched_at", (str(lid),)
+            ).fetchall()
+            
+            return [
+                {"x": r["fetched_at"], "y": r["price"], "site": site}
+                for r in raw
+            ]
+
     # ---------- queries (public) ----------
-    def list_products_public_view(self) -> list[dict]:
+    def list_products_public_view(self, sort: str = "name", q: Optional[str] = None) -> list[dict]:
         """Products with at least one priced, observed listing. Includes a
         best-guess image (highest match_score among linked listings)."""
-        sql = """
+        order_clause = "ORDER BY p.display_name"
+        if sort == "price_asc":
+            order_clause = "ORDER BY best_price ASC"
+        elif sort == "price_desc":
+            order_clause = "ORDER BY best_price DESC"
+
+        where_clause = "WHERE EXISTS (SELECT 1 FROM current c WHERE c.product_id = p.id)"
+        params = []
+        if q:
+            where_clause += " AND p.display_name LIKE ?"
+            params.append(f"%{q}%")
+            
+        sql = f"""
         WITH latest AS (
             SELECT listing_id, MAX(fetched_at) AS max_at
             FROM price_snapshots
@@ -282,17 +326,23 @@ class SqliteProductRepository(ProductRepository):
                  WHERE c.product_id = p.id AND c.image_url IS NOT NULL
                  ORDER BY c.match_score DESC LIMIT 1) AS image_url
         FROM products p
-        WHERE EXISTS (SELECT 1 FROM current c WHERE c.product_id = p.id)
-        ORDER BY p.display_name
+        {where_clause}
+        {order_clause}
         """
         with self._conn() as conn:
-            return [dict(r) for r in conn.execute(sql).fetchall()]
+            return [dict(r) for r in conn.execute(sql, params).fetchall()]
 
     def get_listings_for_comparison(
-        self, product_id: UUID
+        self, product_id: UUID, sort: str = "price_asc"
     ) -> list[dict]:
-        """Only auto/confirmed listings with a current price, cheapest first."""
-        sql = """
+        """Only auto/confirmed listings with a current price, sorted."""
+        order_clause = "ORDER BY ps.price ASC"
+        if sort == "price_desc":
+            order_clause = "ORDER BY ps.price DESC"
+        elif sort == "store":
+            order_clause = "ORDER BY l.site ASC, ps.price ASC"
+
+        sql = f"""
         WITH latest AS (
             SELECT listing_id, MAX(fetched_at) AS max_at
             FROM price_snapshots
@@ -310,7 +360,7 @@ class SqliteProductRepository(ProductRepository):
         WHERE l.product_id = ?
           AND l.link_status IN ('auto', 'confirmed')
           AND ps.price IS NOT NULL
-        ORDER BY ps.price ASC
+        {order_clause}
         """
         with self._conn() as conn:
             return [

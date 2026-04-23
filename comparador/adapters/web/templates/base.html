@@ -8,17 +8,19 @@
 </head>
 <body>
 <header>
-  <a href="/public/" class="logo">Comparador de Preços</a>
-  <nav class="topnav">
-    {% if is_admin %}
-      <a href="/admin/">Admin</a>
-      <a href="/admin/logout" class="logout">Sair</a>
-    {% else %}
-      <a href="/admin/login">Entrar</a>
-    {% endif %}
-  </nav>
+  <div class="container" style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 0;">
+    <a href="/public/" class="logo" style="text-decoration: none; color: #333; font-weight: bold; font-size: 1.5rem;">Comparador de Preços</a>
+    <nav class="topnav">
+      {% if is_admin %}
+        <a href="/admin/">Admin</a>
+        <a href="/admin/logout" class="logout" style="margin-left: 1rem;">Sair</a>
+      {% else %}
+        <a href="/admin/login">Entrar</a>
+      {% endif %}
+    </nav>
+  </div>
 </header>
-<main>
+<main class="container">
 {% block content %}{% endblock %}
 </main>
 </body>

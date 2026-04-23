@@ -1,37 +1,153 @@
 {% extends "base.html" %}
 {% block title %}{{ product.display_name }}{% endblock %}
 {% block content %}
-<nav class="breadcrumb"><a href="/public/">← produtos</a></nav>
+<nav class="breadcrumb" style="margin: 1.5rem 0;"><a href="/public/">← produtos</a></nav>
 <h1>{{ product.display_name }}</h1>
-<h2>Lojas que vendem — menor preço primeiro</h2>
+<h2>Lojas que vendem</h2>
+
+<div class="sort-options" style="margin: 1rem 0;">
+  <span>Ordenar por:</span>
+  <a href="?sort=price_asc" class="sort-btn {% if sort == 'price_asc' %}active{% endif %}">Menor Preço</a>
+  <a href="?sort=price_desc" class="sort-btn {% if sort == 'price_desc' %}active{% endif %}">Maior Preço</a>
+  <a href="?sort=store" class="sort-btn {% if sort == 'store' %}active{% endif %}">Loja</a>
+</div>
 
 {% if not listings %}
 <p class="empty">Nenhuma oferta disponível no momento.</p>
 {% else %}
-<div class="comparison-list">
+<div class="comparison-list" style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 2rem;">
   {% for l in listings %}
-  <a class="comparison-row" href="{{ l.url }}" target="_blank" rel="noopener">
-    <div class="thumb-wrap">
+  <a class="comparison-row" href="{{ l.url }}" target="_blank" rel="noopener" style="display: flex; align-items: center; padding: 1rem; border: 1px solid #eee; border-radius: 8px; text-decoration: none; color: inherit; background: #fff;">
+    <div class="thumb-wrap" style="width: 80px; height: 80px; margin-right: 1.5rem; display: flex; align-items: center; justify-content: center;">
       {% if l.image_url %}
-        <img src="{{ l.image_url }}" alt="" loading="lazy">
+        <img src="{{ l.image_url }}" alt="" style="max-width: 100%; max-height: 100%; object-fit: contain;">
       {% else %}
-        <div class="no-photo">📦</div>
+        <div class="no-photo" style="font-size: 2rem; opacity: 0.1;">📦</div>
       {% endif %}
     </div>
-    <div class="info">
-      <span class="site-badge site-{{ l.site }}">{{ l.site }}</span>
-      <p class="title">{{ l.title }}</p>
-      {% if l.seller %}<p class="seller">vendedor: {{ l.seller }}</p>{% endif %}
+    <div class="info" style="flex: 1;">
+      <span class="site-badge" style="display: inline-block; padding: 0.2rem 0.5rem; background: #eee; border-radius: 4px; font-size: 0.75rem; margin-bottom: 0.25rem;">{{ l.site }}</span>
+      <p class="title" style="font-weight: 600;">{{ l.title }}</p>
+      {% if l.seller %}<p class="seller" style="font-size: 0.8rem; color: #888;">Vendido por: {{ l.seller }}</p>{% endif %}
     </div>
-    <div class="price-col">
-      <span class="price">R$ {{ "%.2f"|format(l.current_price) }}</span>
-      {% if l.original_price and l.original_price > l.current_price %}
-        <s class="original">R$ {{ "%.2f"|format(l.original_price) }}</s>
-      {% endif %}
-      <span class="go">Ir à loja →</span>
+    <div class="price-col" style="text-align: right;">
+      <div class="price" style="font-weight: bold; font-size: 1.25rem; color: #00a1a1;">R$ {{ "%.2f"|format(l.current_price) }}</div>
+      <span class="go" style="color: #0066cc; font-size: 0.9rem;">Ir à loja →</span>
     </div>
   </a>
   {% endfor %}
 </div>
 {% endif %}
+
+<div class="price-history-section" style="margin-top: 3rem; background: #fff; padding: 1.5rem; border: 1px solid #eee; border-radius: 8px;">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem;">
+    <div>
+      <h2 style="margin: 0; border: none;">Histórico de Preços</h2>
+      <div style="display: flex; gap: 1rem; margin-top: 0.5rem; font-size: 0.9rem;">
+        <span style="color: #1a7f37; font-weight: bold;">Menor: <span id="stat-min">--</span></span>
+        <span style="color: #d32f2f; font-weight: bold;">Maior: <span id="stat-max">--</span></span>
+      </div>
+    </div>
+    <div style="text-align: right;">
+      <div style="font-size: 0.75rem; color: #888; font-weight: bold;">MENOR PREÇO AGORA</div>
+      <div style="font-size: 2rem; font-weight: bold; color: #00a1a1;">R$ {{ "%.2f"|format(listings[0].current_price) }}</div>
+    </div>
+  </div>
+
+  <div class="chart-controls" style="margin-bottom: 1rem; display: flex; gap: 0.5rem;">
+    <button class="range-btn" onclick="updateRange(7)">7D</button>
+    <button class="range-btn" onclick="updateRange(30)">30D</button>
+    <button class="range-btn" onclick="updateRange(90)">3M</button>
+    <button class="range-btn active" onclick="updateRange(365)">1 Ano</button>
+    <button class="range-btn" onclick="updateRange(0)">Tudo</button>
+  </div>
+
+  <div class="chart-wrap" style="height: 350px;">
+    <canvas id="priceChart"></canvas>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script src="https://cdn.jsdelivr.net/npm/luxon@3"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-luxon@1"></script>
+<script>
+const fullSeries = {{ history_json | safe }};
+let chart;
+
+function updateRange(days) {
+  const now = luxon.DateTime.now();
+  const cutoff = days > 0 ? now.minus({ days: days }) : luxon.DateTime.fromISO("2000-01-01");
+  
+  document.querySelectorAll('.range-btn').forEach(btn => {
+    btn.classList.remove('active');
+    const text = btn.innerText;
+    if (days === 7 && text === '7D') btn.classList.add('active');
+    else if (days === 30 && text === '30D') btn.classList.add('active');
+    else if (days === 90 && text === '3M') btn.classList.add('active');
+    else if (days === 365 && text === '1 Ano') btn.classList.add('active');
+    else if (days === 0 && text === 'Tudo') btn.classList.add('active');
+  });
+
+  let filteredData = fullSeries[0].data.filter(d => 
+    luxon.DateTime.fromISO(d.x) >= cutoff
+  );
+
+  if (filteredData.length === 0 && fullSeries[0].data.length > 0) {
+    filteredData = fullSeries[0].data;
+  }
+
+  if (filteredData.length > 0) {
+    const prices = filteredData.map(d => d.y);
+    const min = Math.min(...prices);
+    const max = Math.max(...prices);
+    document.getElementById('stat-min').innerText = 'R$ ' + min.toLocaleString('pt-BR');
+    document.getElementById('stat-max').innerText = 'R$ ' + max.toLocaleString('pt-BR');
+  }
+
+  chart.data.datasets[0].data = filteredData;
+  chart.update();
+}
+
+if (!fullSeries.length || !fullSeries[0].data.length) {
+  document.querySelector('.chart-wrap').innerHTML = '<p>Sem dados de histórico.</p>';
+} else {
+  const ctx = document.getElementById('priceChart');
+  chart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      datasets: [{
+        data: fullSeries[0].data,
+        borderColor: '#00a1a1',
+        backgroundColor: 'rgba(0, 161, 161, 0.1)',
+        fill: true,
+        stepped: 'before',
+        pointRadius: 0,
+        pointHoverRadius: 6,
+        borderWidth: 2,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { type: 'time', time: { unit: 'day' } },
+        y: { ticks: { callback: v => 'R$ ' + Number(v).toLocaleString('pt-BR') } }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            title: (items) => luxon.DateTime.fromMillis(items[0].parsed.x).toFormat('dd/MM/yyyy'),
+            label: ctx => {
+              const p = ctx.dataset.data[ctx.dataIndex];
+              return ['Preço: R$ ' + ctx.parsed.y.toLocaleString('pt-BR'), 'Loja: ' + (p.site || 'N/A')];
+            }
+          }
+        }
+      }
+    }
+  });
+  updateRange(365);
+}
+</script>
 {% endblock %}
