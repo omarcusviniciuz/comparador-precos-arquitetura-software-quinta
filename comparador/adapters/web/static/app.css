@@ -1,9 +1,62 @@
+:root {
+  --primary: #00a1a1;
+  --primary-dark: #008080;
+  --primary-light: #20d4d4;
+  --secondary: #0066cc;
+  --secondary-light: #3385ff;
+  --bg-main: #e8e8e8;
+  --bg-card: #f3f3f3;
+  --text-primary: #2d2d2d;
+  --text-secondary: #696969;
+  --border: #d0d0d0;
+  --border-light: #e0e0e0;
+  --success: #1a7f37;
+  --danger: #d32f2f;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.12);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.15);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.18);
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  --bg-main: #1a1a1a;
+  --bg-card: #2d2d2d;
+  --text-primary: #f5f5f5;
+  --text-secondary: #b0b0b0;
+  --border: #404040;
+  --border-light: #333333;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) {
+    --bg-main: #1a1a1a;
+    --bg-card: #2d2d2d;
+    --text-primary: #f5f5f5;
+    --text-secondary: #b0b0b0;
+    --border: #404040;
+    --border-light: #333333;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+    color-scheme: dark;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
 body {
-  font-family: sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
   margin: 0;
   padding: 0;
-  background-color: #f4f4f9;
-  color: #333;
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  line-height: 1.5;
 }
 
 .container {
@@ -13,36 +66,273 @@ body {
 }
 
 header {
-  background: #fff;
-  border-bottom: 1px solid #ddd;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  position: sticky;
+  top: 0;
+  z-index: 100;
 }
 
 h1, h2 {
-  color: #2c3e50;
+  color: var(--text-primary);
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+h1 {
+  margin-bottom: 1.5rem;
+  font-size: 2rem;
+}
+
+h2 {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+  margin-top: 1.5rem;
+}
+
+a {
+  color: var(--secondary);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+a:hover {
+  color: var(--secondary-light);
 }
 
 .range-btn {
-  background: #fff;
-  border: 1px solid #ccc;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
   padding: 0.4rem 1rem;
-  border-radius: 4px;
+  border-radius: 6px;
   cursor: pointer;
   font-size: 0.9rem;
+  color: var(--text-primary);
+  transition: all 0.2s ease;
+  font-weight: 500;
 }
 
-.range-btn:hover { background: #f0f0f0; }
+.range-btn:hover {
+  background: var(--border-light);
+  border-color: var(--primary);
+  color: var(--primary);
+}
 
 .range-btn.active {
-  background: #00a1a1;
+  background: var(--primary);
   color: #fff;
-  border-color: #00a1a1;
+  border-color: var(--primary);
+  box-shadow: 0 2px 8px rgba(0, 161, 161, 0.3);
+}
+
+.range-btn.active:hover {
+  background: var(--primary-dark);
+  border-color: var(--primary-dark);
 }
 
 .site-badge {
   text-transform: capitalize;
+  display: inline-block;
+  padding: 0.3rem 0.7rem;
+  background: var(--bg-main);
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
 }
 
 /* Base styles for the project */
 main {
-  padding-bottom: 3rem;
+  padding: 2rem 0 3rem;
+}
+
+button, .btn {
+  font-family: inherit;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-weight: 600;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"] {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.7rem;
+  font-family: inherit;
+  transition: all 0.2s ease;
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(0, 161, 161, 0.1);
+}
+
+/* Table styles */
+table.products {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+table.products thead {
+  background: var(--bg-main);
+  border-bottom: 2px solid var(--border);
+}
+
+table.products th {
+  padding: 1rem;
+  text-align: left;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+table.products td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border-light);
+}
+
+table.products tbody tr:hover {
+  background-color: var(--bg-main);
+}
+
+table.products .num {
+  text-align: right;
+  width: 100px;
+}
+
+table.products .price {
+  font-weight: 700;
+  color: var(--primary);
+}
+
+/* Breadcrumb */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  font-size: 0.95rem;
+}
+
+.breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--secondary);
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.breadcrumb a:hover {
+  color: var(--secondary-light);
+  transform: translateX(-2px);
+}
+
+/* Empty state */
+.empty {
+  text-align: center;
+  color: var(--text-secondary);
+  padding: 2rem;
+  font-size: 1.1rem;
+}
+
+/* Search bar enhancement */
+.search-input {
+  transition: all 0.2s ease;
+}
+
+.search-input:focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px rgba(0, 161, 161, 0.1) !important;
+}
+
+.search-btn {
+  transition: all 0.2s ease;
+}
+
+.search-btn:hover {
+  background: var(--secondary-light);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 102, 204, 0.3);
+}
+
+.search-btn:active {
+  transform: translateY(0);
+}
+
+/* Links with better hover effects */
+a {
+  transition: all 0.2s ease;
+}
+
+a:hover {
+  color: var(--secondary-light);
+}
+
+/* Code blocks */
+code {
+  background: var(--bg-main);
+  padding: 0.2rem 0.4rem;
+  border-radius: 4px;
+  font-family: 'Monaco', 'Courier New', monospace;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+
+/* Utility classes */
+.strong {
+  font-weight: 700;
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.error {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.success {
+  color: var(--success);
+  font-weight: 600;
+}
+
+/* Dark mode button styles */
+button[title*="modo"] {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+
+button[title*="modo"]:hover {
+  background: var(--border);
+  transform: scale(1.1);
+}
+
+button[title*="modo"]:active {
+  transform: scale(0.95);
+}
+
+/* Scroll bar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-main);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-secondary);
 }

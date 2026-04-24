@@ -1,81 +1,83 @@
 {% extends "base.html" %}
 {% block title %}{{ product.display_name }} — Admin{% endblock %}
 {% block content %}
-<nav class="breadcrumb"><a href="/admin/">← admin</a></nav>
+<nav class="breadcrumb" style="margin-bottom: 2rem;"><a href="/admin/" style="color: var(--secondary); display: inline-flex; align-items: center;">← voltar</a></nav>
 <h1>{{ product.display_name }}</h1>
 {% if product.reference_model %}
-<p class="meta">modelo: <code>{{ product.reference_model }}</code></p>
+<p class="meta" style="color: var(--text-secondary); margin-bottom: 2rem;">modelo: <code style="background: var(--bg-main); padding: 0.2rem 0.4rem; border-radius: 4px; font-family: 'Monaco', 'Courier New', monospace;">{{ product.reference_model }}</code></p>
 {% endif %}
 
-<h2>Listings — gerenciar observação</h2>
+<h2 style="margin-top: 2rem; margin-bottom: 1rem;">Listings — gerenciar observação</h2>
 
 {% if not listings %}
-<p class="empty">Sem listings ainda.</p>
+<p style="text-align: center; color: var(--text-secondary); padding: 2rem; font-size: 1.1rem;">Sem listings ainda.</p>
 {% else %}
-<div class="listings-grid">
+<div class="listings-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem;">
   {% for l in listings %}
-  <article class="listing-card status-{{ l.link_status }}">
-    <header>
-      <span class="site-badge site-{{ l.site }}">{{ l.site }}</span>
-      <span class="status status-{{ l.link_status }}">{{ l.link_status }}</span>
+  <article class="listing-card" style="border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--bg-card); box-shadow: var(--shadow-sm); transition: all 0.3s; display: flex; flex-direction: column;" onmouseover="this.style.boxShadow='var(--shadow-md)'; this.style.borderColor='var(--primary)';" onmouseout="this.style.boxShadow='var(--shadow-sm)'; this.style.borderColor='var(--border)';">
+    <header style="padding: 1rem; border-bottom: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center; background: var(--bg-main);">
+      <span class="site-badge" style="display: inline-block; padding: 0.3rem 0.7rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px; font-size: 0.75rem; font-weight: 600; color: var(--text-secondary);">{{ l.site }}</span>
+      <span class="status" style="padding: 0.3rem 0.7rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; {% if l.link_status == 'pending' %}background: #fff3cd; color: #856404;{% elif l.link_status in ['auto','confirmed'] %}background: #d4edda; color: #155724;{% elif l.link_status == 'rejected' %}background: #f8d7da; color: #721c24;{% endif %}">{{ l.link_status }}</span>
     </header>
     {% if l.image_url %}
-      <img class="thumb" src="{{ l.image_url }}" alt="" loading="lazy">
+      <img class="thumb" src="{{ l.image_url }}" alt="" loading="lazy" style="height: 180px; object-fit: contain; padding: 1rem; background: var(--border-light);">
     {% endif %}
-    <h3><a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.title }}</a></h3>
-    <div class="price-block">
-      {% if l.current_price %}
-        <span class="current">R$ {{ "%.2f"|format(l.current_price) }}</span>
-        {% if l.original_price and l.original_price > l.current_price %}
-          <s class="original">R$ {{ "%.2f"|format(l.original_price) }}</s>
+    <div style="padding: 1rem; flex: 1; display: flex; flex-direction: column;">
+      <h3 style="margin: 0 0 1rem; font-size: 1rem; line-height: 1.3;"><a href="{{ l.url }}" target="_blank" rel="noopener" style="color: var(--secondary); text-decoration: none; transition: color 0.2s;">{{ l.title }}</a></h3>
+      <div class="price-block" style="margin-bottom: 1rem;">
+        {% if l.current_price %}
+          <span class="current" style="display: block; font-weight: 700; font-size: 1.3rem; color: var(--primary);">R$ {{ "%.2f"|format(l.current_price) }}</span>
+          {% if l.original_price and l.original_price > l.current_price %}
+            <s class="original" style="display: block; color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.3rem;">R$ {{ "%.2f"|format(l.original_price) }}</s>
+          {% endif %}
+        {% else %}
+          <span class="unavailable" style="color: var(--danger); font-weight: 600;">sem preço</span>
         {% endif %}
-      {% else %}
-        <span class="unavailable">sem preço</span>
-      {% endif %}
-    </div>
-    <dl class="meta">
-      <dt>Match</dt><dd>{{ "%.0f"|format(l.match_score) }}</dd>
-      {% if l.seller %}<dt>Vendedor</dt><dd>{{ l.seller }}</dd>{% endif %}
-      <dt>ID</dt><dd><code>{{ l.site_id }}</code></dd>
-      <dt>Atualizado</dt><dd>{{ l.last_fetched_at[:16].replace('T', ' ') if l.last_fetched_at else "—" }}</dd>
-    </dl>
+      </div>
+      <dl class="meta" style="font-size: 0.9rem; margin: 0 0 1rem; flex: 1;">
+        <dt style="font-weight: 700; color: var(--text-primary); margin-top: 0.5rem;">Match</dt><dd style="margin: 0 0 0.5rem; color: var(--text-secondary);">{{ "%.0f"|format(l.match_score) }}%</dd>
+        {% if l.seller %}<dt style="font-weight: 700; color: var(--text-primary); margin-top: 0.5rem;">Vendedor</dt><dd style="margin: 0 0 0.5rem; color: var(--text-secondary);">{{ l.seller }}</dd>{% endif %}
+        <dt style="font-weight: 700; color: var(--text-primary); margin-top: 0.5rem;">ID</dt><dd style="margin: 0 0 0.5rem; color: var(--text-secondary);"><code style="background: var(--bg-main); padding: 0.2rem 0.4rem; border-radius: 3px; font-family: monospace; font-size: 0.85rem;">{{ l.site_id }}</code></dd>
+        <dt style="font-weight: 700; color: var(--text-primary); margin-top: 0.5rem;">Atualizado</dt><dd style="margin: 0; color: var(--text-secondary);">{{ l.last_fetched_at[:16].replace('T', ' ') if l.last_fetched_at else "—" }}</dd>
+      </dl>
 
-    <div class="actions">
-      {% if l.link_status == 'pending' %}
-        <form method="post" action="/admin/listing/{{ l.id }}/confirm">
-          <button class="confirm" type="submit">✓ Confirmar</button>
-        </form>
-        <form method="post" action="/admin/listing/{{ l.id }}/reject">
-          <button class="reject" type="submit">✗ Rejeitar</button>
-        </form>
-      {% elif l.link_status in ['auto', 'confirmed'] %}
-        <form method="post" action="/admin/listing/{{ l.id }}/unobserve">
-          <button class="reject" type="submit">Parar de observar</button>
-        </form>
-      {% elif l.link_status == 'rejected' %}
-        <form method="post" action="/admin/listing/{{ l.id }}/reactivate">
-          <button class="confirm" type="submit">↺ Reativar</button>
-        </form>
-      {% endif %}
+      <div class="actions" style="display: flex; gap: 0.5rem; margin-top: auto;">
+        {% if l.link_status == 'pending' %}
+          <form method="post" action="/admin/listing/{{ l.id }}/confirm" style="flex: 1;">
+            <button class="confirm" type="submit" style="width: 100%; padding: 0.6rem; background: var(--success); color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: all 0.2s;">✓ Confirmar</button>
+          </form>
+          <form method="post" action="/admin/listing/{{ l.id }}/reject" style="flex: 1;">
+            <button class="reject" type="submit" style="width: 100%; padding: 0.6rem; background: var(--danger); color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: all 0.2s;">✗ Rejeitar</button>
+          </form>
+        {% elif l.link_status in ['auto', 'confirmed'] %}
+          <form method="post" action="/admin/listing/{{ l.id }}/unobserve" style="flex: 1;">
+            <button class="reject" type="submit" style="width: 100%; padding: 0.6rem; background: var(--danger); color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: all 0.2s;">Parar de observar</button>
+          </form>
+        {% elif l.link_status == 'rejected' %}
+          <form method="post" action="/admin/listing/{{ l.id }}/reactivate" style="flex: 1;">
+            <button class="confirm" type="submit" style="width: 100%; padding: 0.6rem; background: var(--success); color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: all 0.2s;">↺ Reativar</button>
+          </form>
+        {% endif %}
+      </div>
     </div>
   </article>
   {% endfor %}
 </div>
 {% endif %}
 
-<h2>Histórico de preços</h2>
-<div class="chart-wrap"><canvas id="priceChart"></canvas></div>
+<h2 style="margin-top: 2rem; margin-bottom: 1rem;">📈 Histórico de preços</h2>
+<div class="chart-wrap" style="background: var(--bg-card); padding: 1.5rem; border-radius: 8px; border: 1px solid var(--border); height: 400px;"><canvas id="priceChart"></canvas></div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 <script src="https://cdn.jsdelivr.net/npm/luxon@3"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-luxon@1"></script>
 <script>
 const series = {{ history_json | safe }};
-const palette = ['#ffe600','#ff9900','#0088ce','#7b68ee','#ff6b6b','#4caf50','#e91e63','#00bcd4'];
+const palette = ['#00a1a1','#0066cc','#ff9900','#7b68ee','#e91e63','#4caf50','#00bcd4','#ff6b6b'];
 
 if (!series.length) {
   document.querySelector('.chart-wrap').innerHTML =
-    '<p class="empty">Sem histórico ainda. Rode o crawler mais vezes para acumular pontos.</p>';
+    '<p style="text-align: center; color: var(--text-secondary); font-size: 1rem; margin: 0;">Sem histórico ainda. Execute o crawler mais vezes para acumular dados.</p>';
 } else {
   const datasets = series.map((s, i) => ({
     label: s.label,

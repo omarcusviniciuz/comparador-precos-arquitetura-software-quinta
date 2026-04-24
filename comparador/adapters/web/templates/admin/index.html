@@ -2,38 +2,43 @@
 {% block title %}Admin — Produtos{% endblock %}
 {% block content %}
 <h1>Admin — Produtos rastreados</h1>
-<p class="meta">Visão pública em <a href="/public/">/public/</a></p>
+<p class="meta" style="color: var(--text-secondary); margin-bottom: 2rem;">Visão pública em <a href="/public/" style="color: var(--secondary);">/public/</a></p>
 
 {% if not products %}
-<p class="empty">Nenhum produto ainda. Rode <code>python -m comparador track</code> primeiro.</p>
+<div style="background: var(--bg-card); padding: 2rem; border-radius: 8px; border: 1px solid var(--border-light); text-align: center;">
+  <p style="color: var(--text-secondary); font-size: 1.1rem; margin: 0;">Nenhum produto ainda. Execute:</p>
+  <code style="display: block; background: var(--bg-main); padding: 1rem; margin-top: 1rem; border-radius: 6px; font-family: 'Monaco', 'Courier New', monospace; color: var(--text-primary); font-weight: 500;">python -m comparador track</code>
+</div>
 {% else %}
-<table class="products">
-  <thead>
-    <tr>
-      <th>Produto</th>
-      <th class="num">Listings</th>
-      <th class="num">Menor preço</th>
-      <th>Loja</th>
-      <th>Atualizado</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for p in products %}
-    <tr>
-      <td><a href="/admin/product/{{ p.id }}">{{ p.display_name }}</a></td>
-      <td class="num">{{ p.listing_count }}</td>
-      <td class="num price">
-        {% if p.best_price %}R$ {{ "%.2f"|format(p.best_price) }}{% else %}—{% endif %}
-      </td>
-      <td>
-        {% if p.best_site %}
-          <span class="site-badge site-{{ p.best_site }}">{{ p.best_site }}</span>
-        {% else %}—{% endif %}
-      </td>
-      <td class="date">{{ p.last_updated[:16].replace('T', ' ') if p.last_updated else "—" }}</td>
-    </tr>
-    {% endfor %}
-  </tbody>
-</table>
+<div style="overflow-x: auto; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-sm);">
+  <table class="products" style="width: 100%; border-collapse: collapse;">
+    <thead style="background: var(--bg-main); border-bottom: 2px solid var(--border);">
+      <tr>
+        <th style="padding: 1rem; text-align: left; font-weight: 700; color: var(--text-primary);">Produto</th>
+        <th class="num" style="padding: 1rem; text-align: right; font-weight: 700; color: var(--text-primary); width: 100px;">Listings</th>
+        <th class="num" style="padding: 1rem; text-align: right; font-weight: 700; color: var(--text-primary); width: 120px;">Menor preço</th>
+        <th style="padding: 1rem; text-align: left; font-weight: 700; color: var(--text-primary); width: 100px;">Loja</th>
+        <th style="padding: 1rem; text-align: left; font-weight: 700; color: var(--text-primary); width: 160px;">Atualizado</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in products %}
+      <tr style="border-bottom: 1px solid var(--border-light); transition: background 0.2s;" onmouseover="this.style.background='var(--bg-main)'" onmouseout="this.style.background=''">
+        <td style="padding: 1rem;"><a href="/admin/product/{{ p.id }}" style="color: var(--secondary); font-weight: 500; transition: color 0.2s;">{{ p.display_name }}</a></td>
+        <td class="num" style="padding: 1rem; text-align: right; color: var(--text-secondary);">{{ p.listing_count }}</td>
+        <td class="num price" style="padding: 1rem; text-align: right; font-weight: 700; color: var(--primary);">
+          {% if p.best_price %}R$ {{ "%.2f"|format(p.best_price) }}{% else %}<span style="color: var(--text-secondary);">—</span>{% endif %}
+        </td>
+        <td style="padding: 1rem;">
+          {% if p.best_site %}
+            <span class="site-badge" style="display: inline-block; padding: 0.3rem 0.7rem; background: var(--bg-main); border: 1px solid var(--border); border-radius: 4px; font-size: 0.75rem; font-weight: 600; color: var(--text-secondary);">{{ p.best_site }}</span>
+          {% else %}<span style="color: var(--text-secondary);">—</span>{% endif %}
+        </td>
+        <td class="date" style="padding: 1rem; color: var(--text-secondary); font-size: 0.95rem;">{{ p.last_updated[:16].replace('T', ' ') if p.last_updated else "—" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
 {% endif %}
 {% endblock %}

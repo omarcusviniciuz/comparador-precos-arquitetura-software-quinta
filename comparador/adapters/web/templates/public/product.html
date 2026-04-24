@@ -1,24 +1,24 @@
 {% extends "base.html" %}
 {% block title %}{{ product.display_name }}{% endblock %}
 {% block content %}
-<nav class="breadcrumb" style="margin: 1.5rem 0;"><a href="/public/">← produtos</a></nav>
+<nav class="breadcrumb" style="margin: 1.5rem 0;"><a href="/public/" style="color: var(--secondary); display: inline-flex; align-items: center;">← voltar</a></nav>
 <h1>{{ product.display_name }}</h1>
-<h2>Lojas que vendem</h2>
+<h2 style="margin-top: 2rem; margin-bottom: 1rem;">Lojas que vendem</h2>
 
-<div class="sort-options" style="margin: 1rem 0;">
-  <span>Ordenar por:</span>
-  <a href="?sort=price_asc" class="sort-btn {% if sort == 'price_asc' %}active{% endif %}">Menor Preço</a>
-  <a href="?sort=price_desc" class="sort-btn {% if sort == 'price_desc' %}active{% endif %}">Maior Preço</a>
-  <a href="?sort=store" class="sort-btn {% if sort == 'store' %}active{% endif %}">Loja</a>
+<div class="sort-options" style="margin: 1rem 0; display: flex; gap: 0.5rem; align-items: center;">
+  <span style="color: var(--text-secondary); font-weight: 500;">Ordenar por:</span>
+  <a href="?sort=price_asc" class="sort-btn" style="background: {% if sort == 'price_asc' %}var(--primary){% else %}var(--bg-card){% endif %}; color: {% if sort == 'price_asc' %}#fff{% else %}var(--text-primary){% endif %};"></a>
+  <a href="?sort=price_desc" class="sort-btn" style="background: {% if sort == 'price_desc' %}var(--primary){% else %}var(--bg-card){% endif %}; color: {% if sort == 'price_desc' %}#fff{% else %}var(--text-primary){% endif %};"></a>
+  <a href="?sort=store" class="sort-btn" style="background: {% if sort == 'store' %}var(--primary){% else %}var(--bg-card){% endif %}; color: {% if sort == 'store' %}#fff{% else %}var(--text-primary){% endif %};"></a>
 </div>
 
 {% if not listings %}
-<p class="empty">Nenhuma oferta disponível no momento.</p>
+<p class="empty" style="text-align: center; color: var(--text-secondary); padding: 2rem; font-size: 1.1rem;">Nenhuma oferta disponível no momento.</p>
 {% else %}
 <div class="comparison-list" style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 2rem;">
   {% for l in listings %}
-  <a class="comparison-row" href="{{ l.url }}" target="_blank" rel="noopener" style="display: flex; align-items: center; padding: 1rem; border: 1px solid #eee; border-radius: 8px; text-decoration: none; color: inherit; background: #fff;">
-    <div class="thumb-wrap" style="width: 80px; height: 80px; margin-right: 1.5rem; display: flex; align-items: center; justify-content: center;">
+  <a class="comparison-row" href="{{ l.url }}" target="_blank" rel="noopener" style="display: flex; align-items: center; padding: 1rem; border: 1px solid var(--border); border-radius: 8px; text-decoration: none; color: inherit; background: var(--bg-card); transition: all 0.3s; box-shadow: var(--shadow-sm);" onmouseover="this.style.boxShadow='var(--shadow-md)'; this.style.borderColor='var(--primary)';" onmouseout="this.style.boxShadow='var(--shadow-sm)'; this.style.borderColor='var(--border)';">
+    <div class="thumb-wrap" style="width: 80px; height: 80px; margin-right: 1.5rem; display: flex; align-items: center; justify-content: center; background: var(--border-light); border-radius: 6px;">
       {% if l.image_url %}
         <img src="{{ l.image_url }}" alt="" style="max-width: 100%; max-height: 100%; object-fit: contain;">
       {% else %}
@@ -26,39 +26,39 @@
       {% endif %}
     </div>
     <div class="info" style="flex: 1;">
-      <span class="site-badge" style="display: inline-block; padding: 0.2rem 0.5rem; background: #eee; border-radius: 4px; font-size: 0.75rem; margin-bottom: 0.25rem;">{{ l.site }}</span>
-      <p class="title" style="font-weight: 600;">{{ l.title }}</p>
-      {% if l.seller %}<p class="seller" style="font-size: 0.8rem; color: #888;">Vendido por: {{ l.seller }}</p>{% endif %}
+      <span class="site-badge" style="display: inline-block; padding: 0.3rem 0.7rem; background: var(--bg-main); border-radius: 4px; font-size: 0.75rem; margin-bottom: 0.25rem; font-weight: 600; color: var(--text-secondary); border: 1px solid var(--border);">{{ l.site }}</span>
+      <p class="title" style="font-weight: 600; margin: 0.3rem 0; color: var(--text-primary);">{{ l.title }}</p>
+      {% if l.seller %}<p class="seller" style="font-size: 0.8rem; color: var(--text-secondary); margin: 0; margin-top: 0.2rem;">Vendido por: {{ l.seller }}</p>{% endif %}
     </div>
     <div class="price-col" style="text-align: right;">
-      <div class="price" style="font-weight: bold; font-size: 1.25rem; color: #00a1a1;">R$ {{ "%.2f"|format(l.current_price) }}</div>
-      <span class="go" style="color: #0066cc; font-size: 0.9rem;">Ir à loja →</span>
+      <div class="price" style="font-weight: 700; font-size: 1.3rem; color: var(--primary);">R$ {{ "%.2f"|format(l.current_price) }}</div>
+      <span class="go" style="color: var(--secondary); font-size: 0.85rem; font-weight: 600;">Ir à loja →</span>
     </div>
   </a>
   {% endfor %}
 </div>
 {% endif %}
 
-<div class="price-history-section" style="margin-top: 3rem; background: #fff; padding: 1.5rem; border: 1px solid #eee; border-radius: 8px;">
+<div class="price-history-section" style="margin-top: 3rem; background: var(--bg-card); padding: 1.5rem; border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-sm);">
   <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem;">
     <div>
-      <h2 style="margin: 0; border: none;">Histórico de Preços</h2>
-      <div style="display: flex; gap: 1rem; margin-top: 0.5rem; font-size: 0.9rem;">
-        <span style="color: #1a7f37; font-weight: bold;">Menor: <span id="stat-min">--</span></span>
-        <span style="color: #d32f2f; font-weight: bold;">Maior: <span id="stat-max">--</span></span>
+      <h2 style="margin: 0 0 1rem; font-size: 1.5rem;">📈 Histórico de Preços</h2>
+      <div style="display: flex; gap: 1.5rem; margin-top: 0.5rem; font-size: 0.9rem;">
+        <span style="color: var(--success); font-weight: 700;">↓ Menor: <span id="stat-min">--</span></span>
+        <span style="color: var(--danger); font-weight: 700;">↑ Maior: <span id="stat-max">--</span></span>
       </div>
     </div>
     <div style="text-align: right;">
-      <div style="font-size: 0.75rem; color: #888; font-weight: bold;">MENOR PREÇO AGORA</div>
-      <div style="font-size: 2rem; font-weight: bold; color: #00a1a1;">R$ {{ "%.2f"|format(listings[0].current_price) }}</div>
+      <div style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Menor preço agora</div>
+      <div style="font-size: 2rem; font-weight: 700; color: var(--primary); line-height: 1;">R$ {{ "%.2f"|format(listings[0].current_price) }}</div>
     </div>
   </div>
 
-  <div class="chart-controls" style="margin-bottom: 1rem; display: flex; gap: 0.5rem;">
-    <button class="range-btn" onclick="updateRange(7)">7D</button>
-    <button class="range-btn" onclick="updateRange(30)">30D</button>
-    <button class="range-btn" onclick="updateRange(90)">3M</button>
-    <button class="range-btn active" onclick="updateRange(365)">1 Ano</button>
+  <div class="chart-controls" style="margin-bottom: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+    <button class="range-btn" onclick="updateRange(7)">7 dias</button>
+    <button class="range-btn" onclick="updateRange(30)">30 dias</button>
+    <button class="range-btn" onclick="updateRange(90)">3 meses</button>
+    <button class="range-btn active" onclick="updateRange(365)">1 ano</button>
     <button class="range-btn" onclick="updateRange(0)">Tudo</button>
   </div>
 
@@ -81,10 +81,10 @@ function updateRange(days) {
   document.querySelectorAll('.range-btn').forEach(btn => {
     btn.classList.remove('active');
     const text = btn.innerText;
-    if (days === 7 && text === '7D') btn.classList.add('active');
-    else if (days === 30 && text === '30D') btn.classList.add('active');
-    else if (days === 90 && text === '3M') btn.classList.add('active');
-    else if (days === 365 && text === '1 Ano') btn.classList.add('active');
+    if (days === 7 && text.includes('7')) btn.classList.add('active');
+    else if (days === 30 && text.includes('30')) btn.classList.add('active');
+    else if (days === 90 && text.includes('3')) btn.classList.add('active');
+    else if (days === 365 && text.includes('1 ano')) btn.classList.add('active');
     else if (days === 0 && text === 'Tudo') btn.classList.add('active');
   });
 
@@ -100,8 +100,8 @@ function updateRange(days) {
     const prices = filteredData.map(d => d.y);
     const min = Math.min(...prices);
     const max = Math.max(...prices);
-    document.getElementById('stat-min').innerText = 'R$ ' + min.toLocaleString('pt-BR');
-    document.getElementById('stat-max').innerText = 'R$ ' + max.toLocaleString('pt-BR');
+    document.getElementById('stat-min').innerText = 'R$ ' + min.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+    document.getElementById('stat-max').innerText = 'R$ ' + max.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
   }
 
   chart.data.datasets[0].data = filteredData;
@@ -123,7 +123,7 @@ if (!fullSeries.length || !fullSeries[0].data.length) {
         stepped: 'before',
         pointRadius: 0,
         pointHoverRadius: 6,
-        borderWidth: 2,
+        borderWidth: 2.5,
       }]
     },
     options: {
@@ -131,7 +131,7 @@ if (!fullSeries.length || !fullSeries[0].data.length) {
       maintainAspectRatio: false,
       scales: {
         x: { type: 'time', time: { unit: 'day' } },
-        y: { ticks: { callback: v => 'R$ ' + Number(v).toLocaleString('pt-BR') } }
+        y: { ticks: { callback: v => 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) } }
       },
       plugins: {
         legend: { display: false },
@@ -140,7 +140,7 @@ if (!fullSeries.length || !fullSeries[0].data.length) {
             title: (items) => luxon.DateTime.fromMillis(items[0].parsed.x).toFormat('dd/MM/yyyy'),
             label: ctx => {
               const p = ctx.dataset.data[ctx.dataIndex];
-              return ['Preço: R$ ' + ctx.parsed.y.toLocaleString('pt-BR'), 'Loja: ' + (p.site || 'N/A')];
+              return ['Preço: R$ ' + ctx.parsed.y.toLocaleString('pt-BR', { minimumFractionDigits: 2 }), 'Loja: ' + (p.site || 'N/A')];
             }
           }
         }

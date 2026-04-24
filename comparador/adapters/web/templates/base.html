@@ -1,27 +1,65 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" id="html-root">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}Comparador de Preços{% endblock %}</title>
 <link rel="stylesheet" href="/static/app.css">
+<script>
+  // Dark mode initialization
+  (function() {
+    const htmlEl = document.documentElement;
+    const savedTheme = localStorage.getItem('theme');
+    
+    if (savedTheme) {
+      htmlEl.setAttribute('data-theme', savedTheme);
+    }
+  })();
+</script>
 </head>
 <body>
 <header>
-  <div class="container" style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 0;">
-    <a href="/public/" class="logo" style="text-decoration: none; color: #333; font-weight: bold; font-size: 1.5rem;">Comparador de Preços</a>
-    <nav class="topnav">
+  <div class="container" style="display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 0;">
+    <a href="/public/" class="logo" style="text-decoration: none; color: var(--primary); font-weight: 700; font-size: 1.5rem; letter-spacing: -0.5px;">💰 Comparador</a>
+    <nav class="topnav" style="display: flex; align-items: center; gap: 1.5rem;">
       {% if is_admin %}
-        <a href="/admin/">Admin</a>
-        <a href="/admin/logout" class="logout" style="margin-left: 1rem;">Sair</a>
+        <a href="/admin/" style="color: var(--text-primary); font-weight: 500; transition: color 0.2s;">Admin</a>
+        <a href="/admin/logout" class="logout" style="color: var(--danger); font-weight: 500; transition: color 0.2s;">Sair</a>
       {% else %}
-        <a href="/admin/login">Entrar</a>
+        <a href="/admin/login" style="color: var(--secondary); font-weight: 500; transition: color 0.2s;">Entrar</a>
       {% endif %}
+      <button onclick="toggleDarkMode()" style="background: var(--bg-main); border: 1px solid var(--border); padding: 0.5rem 0.75rem; border-radius: 6px; cursor: pointer; font-size: 1.1rem; transition: all 0.2s; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px;" title="Alternar modo escuro">
+        <span id="theme-icon">🌙</span>
+      </button>
     </nav>
   </div>
 </header>
 <main class="container">
 {% block content %}{% endblock %}
 </main>
+<script>
+  function toggleDarkMode() {
+    const htmlEl = document.documentElement;
+    const currentTheme = htmlEl.getAttribute('data-theme') || 'light';
+    const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+    
+    htmlEl.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+    
+    const icon = document.getElementById('theme-icon');
+    icon.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+  }
+  
+  // Initialize icon based on saved theme
+  function initThemeIcon() {
+    const htmlEl = document.documentElement;
+    const theme = htmlEl.getAttribute('data-theme') || 'light';
+    const icon = document.getElementById('theme-icon');
+    icon.textContent = theme === 'dark' ? '☀️' : '🌙';
+  }
+  
+  document.addEventListener('DOMContentLoaded', initThemeIcon);
+  initThemeIcon();
+</script>
 </body>
 </html>
